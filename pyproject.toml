@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noteweave"
+version = "0.1.0"
+description = "A dependency-free Markdown knowledge base maintenance CLI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "zhoupengbo" }]
+keywords = ["markdown", "notes", "knowledge-base", "cli", "documentation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Documentation",
+  "Topic :: Utilities"
+]
+
+[project.scripts]
+noteweave = "noteweave.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["noteweave*"]
