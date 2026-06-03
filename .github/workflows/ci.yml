@@ -21,3 +21,9 @@ jobs:
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Run CLI smoke test
         run: python -m noteweave scan examples/notes
+      - name: Run knowledge base scan
+        run: python -m noteweave scan examples/knowledge-base
+      - name: Run health gate
+        run: python -m noteweave doctor examples/knowledge-base --config noteweave.toml
+      - name: Render HTML report
+        run: python -m noteweave report examples/knowledge-base --format html --output noteweave-report.html

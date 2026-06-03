@@ -1,4 +1,6 @@
 [tool.noteweave]
 exclude = ["drafts/*", "archive/*.md"]
 max_todos = 5
+min_words = 20
 fail_on_orphans = false
+fail_on_quality_issues = false

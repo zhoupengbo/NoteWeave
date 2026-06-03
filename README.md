@@ -16,7 +16,12 @@ journals, and public documentation repositories that grow one file at a time.
 - List TODO markers so unfinished work does not disappear inside old notes.
 - Detect orphan notes that have no incoming links.
 - Build a simple link graph with backlinks and outgoing links.
+- Find duplicate titles, missing headings, empty notes, and short notes.
+- Validate heading anchors in local Markdown links.
+- Read inline links and reference-style Markdown links.
 - Generate Markdown health reports for repository maintenance.
+- Generate simple HTML reports for local review or CI artifacts.
+- Create starter configuration with `noteweave init`.
 - Use optional `noteweave.toml` settings for excludes and health thresholds.
 - Export the index as JSON for search pages, static sites, or automation.
 - Run without network access or third-party packages.
@@ -27,6 +32,12 @@ Clone the repository and run the CLI with Python 3.9 or newer:
 
 ```bash
 python3 -m noteweave --help
+```
+
+Create a starter config:
+
+```bash
+python3 -m noteweave init .
 ```
 
 ## Usage
@@ -67,6 +78,12 @@ Generate a Markdown report:
 python3 -m noteweave report examples/notes --output noteweave-report.md
 ```
 
+Generate an HTML report:
+
+```bash
+python3 -m noteweave report examples/knowledge-base --format html --output noteweave-report.html
+```
+
 ## Example Output
 
 ```text
@@ -77,6 +94,7 @@ Tags: python, cli, runbook
 TODOs: 2
 Broken links: 0
 Orphan notes: 0
+Quality issues: 0
 ```
 
 `doctor` turns the same scan into a quick maintenance gate:
@@ -99,7 +117,9 @@ health checks:
 [tool.noteweave]
 exclude = ["drafts/*", "archive/*.md"]
 max_todos = 5
+min_words = 20
 fail_on_orphans = true
+fail_on_quality_issues = true
 ```
 
 The core scanner and configuration reader work with Python 3.9+.
@@ -123,6 +143,7 @@ automation:
     }
   ],
   "orphan_notes": ["runbook.md"],
+  "duplicate_titles": {},
   "broken_links": []
 }
 ```
@@ -149,8 +170,9 @@ good fit for:
 - Better Markdown link parsing for reference-style links and image assets.
 - Optional semantic index generation for users who want AI-assisted search.
 - Report templates for GitHub Actions summaries.
-- Tag normalization and duplicate-title checks.
-- Static HTML report output.
+- Tag normalization suggestions.
+- Optional API-backed summary and tag suggestion commands.
+- Static HTML report themes.
 
 ## Contributing
 

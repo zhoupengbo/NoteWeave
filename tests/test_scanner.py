@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 from noteweave.config import load_config
-from noteweave.report import health_score, render_markdown_report
+from noteweave.cli import main
+from noteweave.report import health_score, render_html_report, render_markdown_report
 from noteweave.scanner import scan_notes
 
 
@@ -89,6 +90,59 @@ class ScannerTest(unittest.TestCase):
             self.assertEqual(loaded.exclude, ["drafts/*"])
             self.assertEqual(loaded.max_todos, 2)
             self.assertTrue(loaded.fail_on_orphans)
+
+    def test_scan_notes_resolves_reference_links(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            (tmp_path / "README.md").write_text("# Home\n\nSee [Topic][topic].\n\n[topic]: topic.md\n", encoding="utf-8")
+            (tmp_path / "topic.md").write_text("# Topic\n\nA useful note with enough words.\n", encoding="utf-8")
+
+            result = scan_notes(tmp_path)
+
+            self.assertEqual(result.broken_links, [])
+            self.assertEqual(result.link_graph["README.md"], {"topic.md"})
+
+    def test_scan_notes_checks_heading_anchors(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            (tmp_path / "README.md").write_text("# Home\n\n[Bad](#missing-section)\n", encoding="utf-8")
+
+            result = scan_notes(tmp_path)
+
+            self.assertEqual(len(result.broken_links), 1)
+            self.assertEqual(result.broken_links[0].reason, "anchor does not exist")
+
+    def test_scan_notes_reports_quality_issues(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            (tmp_path / "one.md").write_text("# Same\n\nTiny.\n", encoding="utf-8")
+            (tmp_path / "two.md").write_text("# Same\n\nTiny.\n", encoding="utf-8")
+            (tmp_path / "empty.md").write_text("", encoding="utf-8")
+
+            result = scan_notes(tmp_path, min_words=5)
+            codes = {issue.code for issue in result.quality_issues}
+
+            self.assertIn("duplicate-title", codes)
+            self.assertIn("short-note", codes)
+            self.assertIn("empty-note", codes)
+
+    def test_render_html_report_contains_metrics(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            (tmp_path / "README.md").write_text("# Home\n\nA useful note.\n", encoding="utf-8")
+
+            result = scan_notes(tmp_path)
+            html = render_html_report(result)
+
+            self.assertIn("<!doctype html>", html)
+            self.assertIn("NoteWeave Report", html)
+
+    def test_init_command_writes_config(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            rc = main(["init", directory])
+
+            self.assertEqual(rc, 0)
+            self.assertTrue((Path(directory) / "noteweave.toml").exists())
 
 
 if __name__ == "__main__":

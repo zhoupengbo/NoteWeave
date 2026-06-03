@@ -9,7 +9,9 @@ from typing import Any
 class NoteWeaveConfig:
     exclude: list[str] = field(default_factory=list)
     max_todos: int = 0
+    min_words: int = 0
     fail_on_orphans: bool = False
+    fail_on_quality_issues: bool = False
 
 
 def load_config(root: str | Path, config_path: str | Path | None = None) -> NoteWeaveConfig:
@@ -29,7 +31,9 @@ def load_config(root: str | Path, config_path: str | Path | None = None) -> Note
     return NoteWeaveConfig(
         exclude=list(section.get("exclude", [])),
         max_todos=int(section.get("max_todos", 0)),
+        min_words=int(section.get("min_words", 0)),
         fail_on_orphans=bool(section.get("fail_on_orphans", False)),
+        fail_on_quality_issues=bool(section.get("fail_on_quality_issues", False)),
     )
 
 
