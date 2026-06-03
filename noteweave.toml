@@ -1,0 +1,4 @@
+[tool.noteweave]
+exclude = ["drafts/*", "archive/*.md"]
+max_todos = 5
+fail_on_orphans = false
